@@ -29,8 +29,7 @@ jobs:
 
       # Use the smoke suite only on Strategy B push branches.
       # All other events, including pull requests, run the full suite.
-      TEST_MODE: ${{ github.event_name == 'push' && startsWith(github.ref, 'refs/heads/experiment/smoke/') && 'smoke' || 'full' }}
-
+      TEST_MODE: ${{ github.event_name == 'push' && startsWith(github.ref, 'refs/heads/experiment/coverage/') && 'coverage' || github.event_name == 'push' && startsWith(github.ref, 'refs/heads/experiment/smoke/') && 'smoke' || 'full' }}
     steps:
       - name: Check out the code
         # Copy the repository onto the runner.
@@ -94,6 +93,11 @@ jobs:
             fi
 
             printf '%s\n' "${tests[@]}" > ci-results/selected-tests.txt
+          
+          elif [[ "$TEST_MODE" == "coverage" ]]; then
+            mapfile -t tests < baseline-ci/profiling/coverage-smoke-tests.txt
+            printf '%s\n' "${tests[@]}" > ci-results/selected-tests.txt
+
           else
             # No arguments tells quicktest.py to discover all tests.
             echo "ALL TESTS" > ci-results/selected-tests.txt
